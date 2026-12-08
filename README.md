@@ -44,6 +44,8 @@ A full-stack, mobile-first Progressive Web App (PWA) for FIFA World Cup match pr
 - **PWA Support:** Installable standalone app with offline caching and background push notifications via `public/firebase-messaging-sw.js` and `public/manifest.json`.
 
 ### 2. User Dashboard (`#view-dashboard`)
+<img width="1861" height="972" alt="image" src="https://github.com/user-attachments/assets/78b88032-dd98-4236-b88f-bfbab30a9460" />
+
 - **Matches Tab (`#tab-matches`):** Predict match winners (`A`, `B`, or `Draw`), exact scores, penalty shootouts (for knockout draws), and ranked 1st/2nd/3rd Man of the Match (MotM) picks. Includes countdown timers and poll lock enforcement.
 - **Live Hub Tab (`#tab-livehub`):** Real-time upcoming/finished fixtures, group standings, and top scorers synced from `liveStats/WC`.
 - **Leaderboard Tab (`#tab-leaderboard`):** Paginated global & departmental rankings, search, Weekly Champions banner (`liveStats/weeklyChampions`), user stats inspection modal, and exportable PNG stat cards (`html2canvas`).
@@ -59,6 +61,8 @@ A full-stack, mobile-first Progressive Web App (PWA) for FIFA World Cup match pr
 - Profile setup (display name, department, semester/year), CSV personal data export, and full account deletion (`deleteUserAccount` Cloud Function).
 
 ### 4. Admin Console (`#view-admin`)
+<img width="1862" height="980" alt="image" src="https://github.com/user-attachments/assets/93e175a6-96f8-4864-8758-215ec7c39c7d" />
+
 - Create, publish, revert, delete, and resolve polls (including knockout stage outcome `FT`/`AET`/`PEN`, penalty scores, and MotM winner).
 - Manage announcements, review/delete user feedback, inspect/edit/delete participant predictions, toggle Donater status, review donations, trigger score recalculation (`adminRecalcScores`), and reset data (`adminResetData`).
 - Configure automated push notification templates (`new_poll`, `closing_poll`, `grace_period`) and schedule/send custom FCM broadcasts.
