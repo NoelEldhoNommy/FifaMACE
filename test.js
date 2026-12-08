@@ -1,0 +1,2 @@
+// Setup: Set ONESIGNAL_API_KEY and ONESIGNAL_APP_ID environment variables before running.
+fetch('https://api.onesignal.com/notifications', { method: 'POST', headers: { 'Authorization': `Basic ${process.env.ONESIGNAL_API_KEY || 'REDACTED_ONESIGNAL_API_KEY'}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ app_id: process.env.ONESIGNAL_APP_ID || 'REDACTED_ONESIGNAL_APP_ID', included_segments: ['Subscribed Users'], headings: { en: 'Test Title' }, contents: { en: 'Test Body' } }) }).then(res => res.json()).then(console.log).catch(console.error);

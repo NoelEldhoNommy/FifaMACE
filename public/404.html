@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 Not Found | FIFA MACE</title>
+
+  <link rel="icon" type="image/svg+xml" href="/soccer.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/output.css">
+
+  <style>
+    :root {
+      --canvas: #07080a;
+      --surface: #0d0d0d;
+      --surface-elevated: #101111;
+      --surface-card: #121212;
+      --hairline: #242728;
+      --primary: #ffffff;
+      --ink: #f4f4f6;
+      --body: #cdcdcd;
+      --mute: #9c9c9d;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-feature-settings: "calt" 1, "kern" 1, "liga" 1, "ss03" 1;
+      background-color: var(--canvas);
+      color: var(--body);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .hero-stripes-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #000;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: background-color 0.2s, transform 0.1s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #e8e8e8;
+      transform: scale(1.02);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <nav class="h-[56px] border-b border-[#242728] bg-[#07080a]/80 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-50">
+    <div class="flex items-center gap-6">
+      <a href="/" class="cursor-pointer flex items-center">
+        <img id="main-logo-desktop" src="/fifa.svg" alt="Logo" class="h-9 w-auto hidden sm:block" />
+        <img id="main-logo-mobile" src="/soccer.svg" alt="Logo" class="h-7 w-auto sm:hidden" />
+      </a>
+      <div class="hidden md:flex gap-4 transition-opacity duration-300">
+        <a href="/" class="text-[14px] font-medium transition-colors text-[#9c9c9d] hover:text-white">Dashboard</a>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="/" class="btn-primary h-[32px] !py-0 !px-3 !text-[13px] flex items-center">
+        Go to App
+      </a>
+    </div>
+  </nav>
+
+  <main class="flex-1 relative flex flex-col justify-center">
+    
+    <!-- Animated Background Video -->
+    <div class="hero-stripes-container">
+      <video autoplay loop muted playsinline style="width: 100%; height: 100%; object-fit: cover; opacity: 0.3;">
+        <source src="/background.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="relative z-10 flex flex-col items-center justify-center px-6 text-center min-h-[70vh]">
+      <h1 class="text-[#ff6161] text-[120px] md:text-[180px] font-semibold leading-[1.1] mb-2 tracking-tight animate-[fadeInUp_0.4s_ease-out_both] drop-shadow-2xl">
+        404
+      </h1>
+      <h2 class="text-[#f4f4f6] text-[32px] md:text-[40px] font-medium leading-[1.15] mb-6 tracking-tight animate-[fadeInUp_0.6s_ease-out_both]">
+        Page Not Found
+      </h2>
+      <p class="text-[#cdcdcd] text-[16px] md:text-[18px] max-w-xl mb-10 leading-[1.6] animate-[fadeInUp_0.8s_ease-out_both]">
+        The specified file was not found on this website. It might have been moved or deleted.
+      </p>
+      <div class="flex gap-4 justify-center animate-[fadeInUp_1s_ease-out_both]">
+        <a href="/" class="btn-primary h-[44px] px-8 text-[16px]">Return to Home</a>
+      </div>
+    </div>
+
+  </main>
+  
+</body>
+</html>

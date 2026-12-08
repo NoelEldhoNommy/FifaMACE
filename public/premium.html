@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donater ⭐️ | FIFA MACE</title>
+  <meta name="description"
+    content="Support FIFA MACE — an independent passion project. Unlock exclusive donater ⭐️ perks by backing the team behind the leaderboard.">
+
+  <link rel="icon" type="image/svg+xml" href="soccer.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --canvas: #07080a;
+      --surface: #0d0d0d;
+      --surface-elevated: #101111;
+      --surface-card: #121212;
+      --hairline: #242728;
+      --primary: #ffffff;
+      --ink: #f4f4f6;
+      --body: #cdcdcd;
+      --mute: #9c9c9d;
+      --ash: #6a6b6c;
+      --accent-gold: #ffc533;
+      --accent-purple: #b44dff;
+      --accent-blue: #57c1ff;
+      --accent-green: #59d499;
+      --accent-red: #ff6161;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Major Mono Display', monospace;
+      background-color: var(--canvas);
+      color: var(--body);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--canvas);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--hairline);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--mute);
+    }
+
+    /* Scroll reveal animations */
+    .reveal-line {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Staggered delays for grouped items */
+    .reveal-line.delay-1 {
+      transition-delay: 0.15s;
+    }
+
+    .reveal-line.delay-2 {
+      transition-delay: 0.3s;
+    }
+
+    .reveal-line.delay-3 {
+      transition-delay: 0.45s;
+    }
+
+    .reveal-line.delay-4 {
+      transition-delay: 0.6s;
+    }
+
+    /* Premium glow text effect */
+    .glow-text {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-purple) 50%, var(--accent-gold) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 4s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% center;
+      }
+
+      50% {
+        background-position: 200% center;
+      }
+
+      100% {
+        background-position: 0% center;
+      }
+    }
+
+    /* Ambient floating orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 25s ease-in-out infinite alternate;
+    }
+
+    .orb-gold {
+      width: 400px;
+      height: 400px;
+      background: var(--accent-gold);
+      opacity: 0.06;
+      top: 10%;
+      left: -10%;
+      animation-delay: 0s;
+    }
+
+    .orb-purple {
+      width: 500px;
+      height: 500px;
+      background: var(--accent-purple);
+      opacity: 0.05;
+      top: 40%;
+      right: -15%;
+      animation-delay: -8s;
+    }
+
+    .orb-blue {
+      width: 350px;
+      height: 350px;
+      background: var(--accent-blue);
+      opacity: 0.04;
+      bottom: 10%;
+      left: 20%;
+      animation-delay: -15s;
+    }
+
+    @keyframes orbFloat {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      33% {
+        transform: translate(60px, -40px) scale(1.15);
+      }
+
+      66% {
+        transform: translate(-40px, 50px) scale(0.9);
+      }
+
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+    }
+
+    /* Perk card hover */
+    .perk-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 24px;
+      transition: border-color 0.4s, transform 0.4s, box-shadow 0.4s;
+    }
+
+    .perk-card:hover {
+      border-color: rgba(255, 197, 51, 0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(255, 197, 51, 0.08);
+    }
+
+    /* Form styling */
+    .input-field {
+      background-color: var(--surface-elevated);
+      color: #fff;
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: 'Major Mono Display', monospace;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: rgba(255, 197, 51, 0.5);
+      background-color: #1a1a1b;
+    }
+
+    .input-field::placeholder {
+      color: var(--ash);
+    }
+
+    /* Separator line */
+    .story-separator {
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-purple));
+      border-radius: 2px;
+      margin: 0 auto;
+    }
+
+    /* Payment section reveal */
+    .payment-section {
+      display: none;
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .payment-section.show {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Google Pay button */
+    .gpay-btn {
+      background: linear-gradient(135deg, #4285F4 0%, #34A853 33%, #FBBC05 66%, #EA4335 100%);
+      color: white;
+      font-weight: 600;
+      font-family: 'Major Mono Display', monospace;
+      font-size: 14px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gpay-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 4px 20px rgba(66, 133, 244, 0.3);
+    }
+
+    /* Success state */
+    .form-success {
+      background: rgba(89, 212, 153, 0.1);
+      border: 1px solid rgba(89, 212, 153, 0.3);
+      color: var(--accent-green);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      font-size: 14px;
+    }
+    /* Universal Loading Overlay */
+    #global-loader {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(7, 8, 10, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #global-loader.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .spin-animation {
+      animation: spin 1s linear infinite;
+      width: 50px;
+      height: 50px;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+  <script>
+    window.showLoader = () => {
+      const loader = document.getElementById('global-loader');
+      if (loader) loader.classList.add('active');
+    };
+    window.hideLoader = () => {
+      const loader = document.getElementById('global-loader');
+      if (loader) loader.classList.remove('active');
+    };
+    window.withLoading = async (promise) => {
+      window.showLoader();
+      try {
+        return await promise;
+      } finally {
+        window.hideLoader();
+      }
+    };
+  </script>
+</head>
+
+<body class="min-h-screen flex flex-col">
+  
+  <!-- Universal Loader Overlay -->
+  <div id="global-loader">
+    <img src="plus.svg" alt="Loading..." class="spin-animation" />
+  </div>
+
+  <!-- Ambient orbs -->
+  <div class="ambient-orb orb-gold"></div>
+  <div class="ambient-orb orb-purple"></div>
+  <div class="ambient-orb orb-blue"></div>
+
+  <!-- Nav -->
+  <nav
+    class="h-[56px] border-b border-[#242728] bg-[#07080a]/90 backdrop-blur flex items-center justify-between px-4 sm:px-6 fixed w-full top-0 z-50">
+    <div class="flex items-center gap-6">
+      <a href="/" class="cursor-pointer flex items-center hover:opacity-80 transition-opacity">
+        <img src="fifa.svg" alt="Logo" class="h-9 w-auto hidden sm:block" />
+        <img src="soccer.svg" alt="Logo" class="h-9 w-auto sm:hidden" />
+      </a>
+    </div>
+    <div>
+      <a href="/" class="text-[14px] font-medium transition-colors text-[#9c9c9d] hover:text-white">← bAck to App</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 pt-[80px] sm:pt-[100px] pb-16 sm:pb-24 px-4 sm:px-6 w-full max-w-3xl mx-auto relative z-10">
+
+    <!-- Opening hook -->
+    <div class="min-h-[60vh] flex items-center justify-center">
+      <div class="text-center">
+        <p class="reveal-line text-[28px] md:text-[36px] text-[#f4f4f6] leading-[1.4] tracking-tight">
+          so you finAlly took interest in this pAge...
+        </p>
+      </div>
+    </div>
+
+    <!-- Story blocks -->
+    <div class="space-y-[30vh]">
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[20px] md:text-[24px] text-[#cdcdcd] leading-[1.6] text-center max-w-2xl">
+          let us tell you A sMAll story About this website...
+        </p>
+      </div>
+
+      <div class="story-separator reveal-line"></div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#cdcdcd] leading-[1.7] text-center max-w-2xl">
+          it All stArted when My friend, <span class="text-white font-semibold">fAizAn Ashiq</span>, ApproAched Me with
+          A specific probleM he wAs fAcing.
+        </p>
+      </div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#cdcdcd] leading-[1.7] text-center max-w-2xl">
+          he wAnted A systeM where he could record every pArticipAnt, trAck their predictions for eAch MAtch, And
+          generAte A reliAble, reAl-tiMe leAderboArd.
+        </p>
+      </div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#9c9c9d] leading-[1.7] text-center max-w-2xl italic">
+          initiAlly, he thought of just running everything inside google forMs...
+        </p>
+      </div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#cdcdcd] leading-[1.7] text-center max-w-2xl">
+          but i suggested we resort to building A <span class="text-white font-semibold">fully custoM website</span>
+          insteAd.
+        </p>
+      </div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#cdcdcd] leading-[1.7] text-center max-w-2xl">
+          it wAs the Most feAsible wAy to AutoMAte the entire process, bypAss MAnuAl hAssles, And use the power of
+          coding to scAle to Any nuMber of users siMultAneously.
+        </p>
+      </div>
+
+      <div class="story-separator reveal-line"></div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#cdcdcd] leading-[1.7] text-center max-w-2xl">
+          And so, After A few sleepless nights... we hAd A functionAl website reAdy for deployMent.
+        </p>
+      </div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#cdcdcd] leading-[1.7] text-center max-w-2xl">
+          but deploying A reAl-tiMe engine like this—with live Apis, instAnt cAlculAtions, And score trAcking—is <span
+            class="text-[#ff6161]">not A siMple tAsk</span>.
+        </p>
+      </div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#cdcdcd] leading-[1.7] text-center max-w-2xl">
+          foreseeing the scAle of this site And its operAtionAl costs, i initiAlly looked into running Ads. but
+          ApprovAls tAke tiMe, And Ad networks cAn be unpredictAble.
+        </p>
+      </div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#ffc533] leading-[1.7] text-center max-w-2xl">
+          since this is An independent pAssion project with Absolutely no externAl funding... the server costs Are
+          biting right out of our own pockets.
+        </p>
+      </div>
+
+      <div class="story-separator reveal-line"></div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[24px] md:text-[30px] text-white leading-[1.5] text-center max-w-2xl font-semibold">
+          so, we hereby introduce this <span class="glow-text">donAter ⭐️ pAge</span>.
+        </p>
+      </div>
+
+      <div class="min-h-[40vh] flex items-center justify-center">
+        <p class="reveal-line text-[18px] md:text-[22px] text-[#cdcdcd] leading-[1.7] text-center max-w-2xl">
+          if this tool hAs sAved you tiMe or MAde your fixtures More exciting, you cAn donAter ⭐️ with As low As <span
+            class="text-[#ffc533] font-semibold">₹20</span> to keep the servers spinning.
+        </p>
+      </div>
+
+      <!-- Perks Section -->
+      <div class="min-h-[30vh] flex items-center justify-center">
+        <p class="reveal-line text-[22px] md:text-[28px] text-white leading-[1.4] text-center max-w-2xl">
+          to show our AppreciAtion, donors will perMAnently unlock these exclusive <span class="glow-text">donAter ⭐️
+            perks</span>:
+        </p>
+      </div>
+
+      <!-- Perk Cards -->
+      <div class="space-y-6 max-w-2xl mx-auto">
+
+        <!-- Perk 1: Late Prediction Locking -->
+        <div class="perk-card reveal-line">
+          <div class="flex items-start gap-4">
+            <div
+              class="w-12 h-12 rounded-[8px] bg-[#121212] border border-[#ffc533]/30 flex items-center justify-center text-[#ffc533] shrink-0 shadow-[0_0_15px_rgba(255,197,51,0.1)]">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-[16px] text-white font-medium mb-1">lAte prediction locking (+60 Mins)</h3>
+              <p class="text-[14px] text-[#9c9c9d] leading-[1.6]">tAke your tiMe! As A preMiuM donAter, you get An exclusive 60-Minute grAce period to lock in your predictions After the officiAl poll closes for regulAr users.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Perk 2: One-Time Edit -->
+        <div class="perk-card reveal-line delay-1">
+          <div class="flex items-start gap-4">
+            <div
+              class="w-12 h-12 rounded-[8px] bg-[#121212] border border-[#b44dff]/30 flex items-center justify-center text-[#b44dff] shrink-0 shadow-[0_0_15px_rgba(180,77,255,0.1)]">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-[16px] text-white font-medium mb-1">one-tiMe prediction edit</h3>
+              <p class="text-[14px] text-[#9c9c9d] leading-[1.6]">Mess up A bet? don't worry, you hAve An exclusive one-tiMe edit pAss to chAnge your Mind on Any locked prediction while the poll is still live.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Perk 3: Push Notifications -->
+        <div class="perk-card reveal-line delay-2">
+          <div class="flex items-start gap-4">
+            <div
+              class="w-12 h-12 rounded-[8px] bg-[#121212] border border-[#57c1ff]/30 flex items-center justify-center text-[#57c1ff] shrink-0 shadow-[0_0_15px_rgba(87,193,255,0.1)]">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-[16px] text-white font-medium mb-1">live push notificAtions</h3>
+              <p class="text-[14px] text-[#9c9c9d] leading-[1.6]">never Miss A gAMe! get instAnt live push notificAtions directly to your device whenever polls open or close.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="story-separator reveal-line mt-24"></div>
+
+      <!-- Donation Form Section -->
+      <div class="min-h-[20vh] flex items-center justify-center mt-12">
+        <p class="reveal-line text-[22px] md:text-[28px] text-white leading-[1.4] text-center max-w-2xl">
+          reAdy to <span class="glow-text">becoMe A donAter ⭐️</span>?
+        </p>
+      </div>
+
+      <div class="max-w-lg mx-auto reveal-line" id="donation-form-container">
+        <div class="bg-[#0d0d0d] border border-[#242728] rounded-[12px] p-6 md:p-8">
+          <h3 class="text-[18px] text-white font-medium mb-2">donAter ⭐️ forM</h3>
+          <p class="text-[13px] text-[#9c9c9d] mb-6">fill in your detAils below. MiniMuM donAtion: <span
+              class="text-[#ffc533] font-semibold">₹20</span></p>
+
+          <div id="form-error"
+            class="hidden text-[#ff6161] text-[13px] mb-3 text-center bg-[#ff6161]/10 p-2 rounded-[6px]"></div>
+
+          <div class="space-y-4 mb-6">
+            <div>
+              <label class="block text-[13px] text-[#9c9c9d] mb-1">full nAMe</label>
+              <input type="text" id="donor-name" class="input-field" placeholder="e.g. john doe">
+            </div>
+            <div>
+              <label class="block text-[13px] text-[#9c9c9d] mb-1">eMAil Address</label>
+              <input type="email" id="donor-email" class="input-field" placeholder="e.g. john@exAMple.coM">
+            </div>
+            <div>
+              <label class="block text-[13px] text-[#9c9c9d] mb-1">phone nuMber</label>
+              <input type="tel" id="donor-phone" class="input-field" placeholder="e.g. +91 98765 43210">
+            </div>
+            <div>
+              <label class="block text-[13px] text-[#9c9c9d] mb-1">donAtion AMount (₹)</label>
+              <input type="number" id="donor-amount" class="input-field" placeholder="MiniMuM ₹20" min="20">
+            </div>
+          </div>
+
+          <button id="btn-submit-donation" onclick="window.submitDonationForm()"
+            class="w-full bg-white text-black font-medium text-[14px] py-3 rounded-[8px] hover:bg-[#e8e8e8] transition-colors mb-3"
+            style="font-family: 'Major Mono Display', monospace;">
+            subMit & proceed to pAyMent
+          </button>
+
+          <!-- Payment options (shown after form submission) -->
+          <div id="payment-section" class="payment-section mt-6">
+            <div class="text-center mb-4">
+              <div
+                class="inline-block bg-[#59d499]/10 border border-[#59d499]/30 text-[#59d499] text-[13px] px-4 py-2 rounded-[6px]">
+                ✓ forM subMitted successfully
+              </div>
+            </div>
+
+            <p class="text-[14px] text-[#cdcdcd] text-center mb-6">now choose your pAyMent Method:</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Google Pay -->
+              <a id="upi-link" href="#" target="_blank"
+                class="gpay-btn justify-center text-center flex items-center gap-2">
+                <svg width="32" height="20" viewBox="0 0 40 20">
+                  <text x="0" y="16" fill="white" font-family="Arial, sans-serif" font-weight="900" font-style="italic"
+                    font-size="18">UPI</text>
+                </svg>
+                pAy with Any upi App
+              </a>
+
+              <!-- QR Code option -->
+              <div
+                class="bg-[#121212] border border-[#242728] rounded-[8px] p-4 flex flex-col items-center justify-center text-center">
+                <div id="qr-placeholder"
+                  class="w-32 h-32 rounded-[8px] flex items-center justify-center mb-3 overflow-hidden bg-white p-1">
+                  <img src="qr.jpeg" alt="QR Code" class="w-full h-full object-contain">
+                </div>
+                <p class="text-[12px] text-[#9c9c9d]">scAn to pAy</p>
+              </div>
+            </div>
+
+            <p class="text-[12px] text-[#6a6b6c] text-center mt-4">After pAyMent, your Account will be upgrAded to
+              donAter ⭐️ by the AdMin teAM within 24 hours.</p>
+          </div>
+
+          <!-- Success state for repeated submissions -->
+          <div id="form-success" class="hidden form-success mt-4">
+            ✓ your forM hAs been subMitted! proceed to pAyMent Above.
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-[#242728] bg-[#07080a] pt-12 pb-8 px-6 mt-24">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="flex flex-col md:flex-row items-center gap-4 md:gap-6">
+        <div class="text-white font-semibold text-[16px] tracking-tight flex items-center gap-2">
+          <img src="fifa_aria.svg" alt="Aria Company Co logo" class="w-auto h-9 object-contain" />
+        </div>
+      </div>
+
+      <div class="text-[#6a6b6c] text-[12px] text-center md:text-right">
+        <div class="mb-2 flex items-center justify-center md:justify-end gap-4">
+          <a href="legal.html" class="text-[#9c9c9d] hover:text-white transition-colors text-[13px] font-medium">privAcy
+            policy & terMs</a>
+          <a href="https://www.instagram.com/ariacompanyco" target="_blank" rel="noopener noreferrer"
+            class="text-white text-[15px] hover:text-white/80 transition-colors inline-flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </svg>
+            @AriAcoMpAnyco
+          </a>
+        </div>
+        &copy; <span id="footer-year">2026</span> AriA coMpAny co. All rights reserved.
+        <script>document.getElementById('footer-year').textContent = new Date().getFullYear();</script>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase & Form Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Setup: Replace with your Firebase Web App config from Firebase Console -> Project Settings -> Your apps -> Web app
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_FIREBASE_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_FIREBASE_PROJECT_ID",
+      storageBucket: "YOUR_FIREBASE_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_FIREBASE_WEB_APP_ID",
+      measurementId: "YOUR_GA_MEASUREMENT_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    // Setup: Replace with your reCAPTCHA Enterprise Site Key from Firebase Console -> App Check -> Apps
+    const appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider('YOUR_RECAPTCHA_ENTERPRISE_SITE_KEY'),
+      isTokenAutoRefreshEnabled: true
+    });
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'fifa-predictions-app';
+
+    let currentUser = null;
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+    });
+
+    // Setup: Set your UPI ID for donations (e.g. 'username@bank') and replace public/qr.jpeg with your QR image
+    const UPI_ID = 'REDACTED_UPI_ID';
+
+    window.submitDonationForm = async () => {
+      const name = document.getElementById('donor-name').value.trim();
+      const email = document.getElementById('donor-email').value.trim();
+      const phone = document.getElementById('donor-phone').value.trim();
+      const amountStr = document.getElementById('donor-amount').value.trim();
+      const errorEl = document.getElementById('form-error');
+      const btn = document.getElementById('btn-submit-donation');
+
+      errorEl.classList.add('hidden');
+
+      // Validation
+      if (!name || !email || !phone || !amountStr) {
+        errorEl.textContent = 'pleAse fill in All fields.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        errorEl.textContent = 'pleAse enter A vAlid eMAil Address.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const amount = parseInt(amountStr, 10);
+      if (isNaN(amount) || amount < 20) {
+        errorEl.textContent = 'MiniMuM donAtion is ₹20. Amounts below thAt will not be considered A donAtion.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      // Disable button
+      btn.disabled = true;
+      btn.textContent = 'subMitting...';
+      btn.style.opacity = '0.5';
+
+      window.showLoader();
+      try {
+        // Save to Firestore with auto-generated unique ID
+        const donationsRef = collection(db, 'artifacts', appId, 'public', 'data', 'donations');
+        await addDoc(donationsRef, {
+          name: name,
+          email: email,
+          phone: phone,
+          amount: amount,
+          userId: currentUser ? currentUser.uid : null,
+          submittedAt: new Date().toISOString(),
+          status: 'pending' // pending | confirmed | refunded
+        });
+
+        // Show payment section
+        const paymentSection = document.getElementById('payment-section');
+        paymentSection.classList.add('show');
+
+        // Update UPI link with amount
+        const upiLink = document.getElementById('upi-link');
+        const upiUrl = `upi://pay?pa=${UPI_ID}&pn=FIFA%20MACE&am=${amount}&cu=INR&tn=FIFA%20MACE%20Donater`;
+        upiLink.href = upiUrl;
+
+        // Show success
+        document.getElementById('form-success').classList.remove('hidden');
+
+        // Update button
+        btn.textContent = '✓ subMitted';
+        btn.style.opacity = '0.6';
+
+        // Scroll to payment section smoothly
+        paymentSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (err) {
+        console.error("Donation submission error:", err);
+        errorEl.textContent = 'An error occurred while subMitting. pleAse try AgAin.';
+        errorEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Contribute Now';
+        btn.style.opacity = '1';
+      } finally {
+        window.hideLoader();
+      }
+    };
+
+    // Scroll reveal with IntersectionObserver
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, {
+        threshold: 0.15,
+        rootMargin: '0px 0px -50px 0px'
+      });
+
+      document.querySelectorAll('.reveal-line').forEach(el => {
+        observer.observe(el);
+      });
+    });
+  </script>
+</body>
+
+</html>

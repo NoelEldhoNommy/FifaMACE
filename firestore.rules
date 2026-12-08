@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Match liveStats
+    match /liveStats/{document=**} {
+      allow read: if true;
+    }
+    
+    // Match our specific app folder structure
+    match /artifacts/{appId}/public/data {
+    
+      // Helper: Check if the user is an Admin
+      function isAdmin() {
+        let adminRef = /databases/$(database)/documents/artifacts/$(appId)/public/data/userProfiles/$(request.auth.uid);
+        let isStagingBypass = request.auth != null && request.auth.token.email == 'test@preview.com' && appId == 'fifa-predictions-staging';
+        return request.auth != null && (isStagingBypass || (exists(adminRef) && get(adminRef).data.isAdmin == true));
+      }
+      
+      function isPollOpen(pollId) {
+        let pollRef = /databases/$(database)/documents/artifacts/$(appId)/public/data/polls/$(pollId);
+        let pData = get(pollRef).data;
+        let isPublished = exists(pollRef) && pData.status == 'published';
+        
+        let profileRef = /databases/$(database)/documents/artifacts/$(appId)/public/data/userProfiles/$(request.auth.uid);
+        let isPremium = exists(profileRef) && get(profileRef).data.get('isPremium', false) == true;
+        
+        let extraTime = isPremium ? (60 * 60 * 1000) : 0;
+        let isTimeValid = (pData.closeTime is string) ? (request.time.toMillis() < timestamp.value(pData.closeTime).toMillis() + extraTime) : ((pData.closeTime is number) ? (request.time.toMillis() < pData.closeTime + extraTime) : true);
+        return isPublished && isTimeValid;
+      }
+
+      function isOneTimeEditValid(pollId, predictionData, incomingData) {
+        let profileRef = /databases/$(database)/documents/artifacts/$(appId)/public/data/userProfiles/$(request.auth.uid);
+        let isPremium = exists(profileRef) && get(profileRef).data.get('isPremium', false) == true;
+        
+        let pollRef = /databases/$(database)/documents/artifacts/$(appId)/public/data/polls/$(pollId);
+        let pData = get(pollRef).data;
+        let isPublished = exists(pollRef) && pData.status == 'published';
+        
+        let extraTime = 60 * 60 * 1000;
+        let isTimeValid = (pData.closeTime is string) ? (request.time.toMillis() < timestamp.value(pData.closeTime).toMillis() + extraTime) : ((pData.closeTime is number) ? (request.time.toMillis() < pData.closeTime + extraTime) : true);
+        
+        let hasnNotUsedEdit = predictionData.get('usedOneTimeEdit', false) == false;
+        let isUsingEdit = incomingData.get('usedOneTimeEdit', false) == true;
+        
+        return isPremium && isPublished && isTimeValid && hasnNotUsedEdit && isUsingEdit;
+      }
+
+      // 1. USER PROFILES
+      match /userProfiles/{userId} {
+        allow read: if true;
+        
+        // Normal users can create a profile (starting score must be 0, cannot grant admin)
+        allow create: if request.auth != null 
+                      && request.auth.uid == userId 
+                      && request.resource.data.score == 0 
+                      && request.resource.data.isAdmin == false
+                      && request.resource.data.get('isPremium', false) == false
+                      && request.resource.data.get('correctPredictions', 0) == 0
+                      && request.resource.data.get('perfectPredictions', 0) == 0
+                      && request.resource.data.get('resolvedPredictions', 0) == 0;
+                      
+        // Normal users can update their profile, but CANNOT modify their score, admin status, premium status, or pre-calculated stats
+        allow update: if request.auth != null 
+                      && request.auth.uid == userId 
+                      && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['score', 'isAdmin', 'isPremium', 'correctPredictions', 'perfectPredictions', 'resolvedPredictions']));
+
+        // Admins can do anything (like incrementing scores when a match finishes via batch writes)
+        allow write: if isAdmin();
+      }
+
+      // 2. MATCH POLLS
+      match /polls/{pollId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+
+      // 3. PREDICTIONS
+      match /predictions/{predictionId} {
+        allow read: if true;
+        
+        // Users can create a prediction ONLY IF the poll is open ('published')
+        // Admins can bypass this
+        allow create: if isAdmin()
+                      || (request.auth != null 
+                      && request.resource.data.userId == request.auth.uid
+                      && isPollOpen(request.resource.data.pollId)
+                      && request.resource.data.scoreA is number
+                      && request.resource.data.scoreA >= 0
+                      && request.resource.data.scoreB is number
+                      && request.resource.data.scoreB >= 0
+                      && request.resource.data.selection in ['A', 'B', 'Draw']
+                      && (!('motmTeam' in request.resource.data) || request.resource.data.motmTeam is string)
+                      && (!('motmJersey' in request.resource.data) || request.resource.data.motmJersey is number));
+                      
+        // Users can update their prediction ONLY IF the poll is still open ('published')
+        // Admins can bypass this
+        allow update: if isAdmin()
+                      || (request.auth != null 
+                      && request.resource.data.userId == request.auth.uid
+                      && resource.data.userId == request.auth.uid
+                      && request.resource.data.pollId == resource.data.pollId
+                      && (isPollOpen(resource.data.pollId) || isOneTimeEditValid(resource.data.pollId, resource.data, request.resource.data))
+                      && request.resource.data.scoreA is number
+                      && request.resource.data.scoreA >= 0
+                      && request.resource.data.scoreB is number
+                      && request.resource.data.scoreB >= 0
+                      && request.resource.data.selection in ['A', 'B', 'Draw']
+                      && (!('motmTeam' in request.resource.data) || request.resource.data.motmTeam is string)
+                      && (!('motmJersey' in request.resource.data) || request.resource.data.motmJersey is number));
+
+        allow delete: if request.auth != null && (isAdmin() || (resource.data.userId == request.auth.uid && isPollOpen(resource.data.pollId)));
+      }
+
+      // 4. ANNOUNCEMENTS
+      match /announcements/{announcementId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+
+      // 5. FEEDBACKS
+      match /feedbacks/{feedbackId} {
+        allow read, write: if isAdmin();
+        allow create: if request.auth != null
+                      && request.resource.data.category in ['Feature Suggestion', 'Bug']
+                      && request.resource.data.message is string;
+      }
+
+      // 6. SETTINGS
+      match /settings/{settingId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+
+      // 5. DONATIONS (Premium Supporter Form Submissions)
+      match /donations/{donationId} {
+        allow read: if isAdmin();
+        allow create: if request.auth != null
+                      && request.resource.data.name is string
+                      && request.resource.data.email is string
+                      && request.resource.data.amount is number
+                      && request.resource.data.amount >= 20;
+        // No update or delete for non-admins — immutable donation records
+        allow update, delete: if isAdmin();
+      }
+
+      // 7. NOTIFICATION AUTOMATIONS
+      match /notificationAutomations/{automationId} {
+        allow read: if isAdmin();
+        allow write: if isAdmin();
+      }
+
+      // 8. CUSTOM NOTIFICATIONS
+      match /customNotifications/{notificationId} {
+        allow read: if isAdmin();
+        allow write: if isAdmin();
+      }
+    }
+  }
+}

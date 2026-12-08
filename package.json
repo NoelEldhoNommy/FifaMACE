@@ -1,0 +1,26 @@
+{
+  "name": "fifaprediction",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test --prefix functions",
+    "build:css": "npx tailwindcss -i ./public/input.css -o ./public/output.css --minify",
+    "build": "npm run build:css && node build.js",
+    "env:staging": "node switch_env.js staging",
+    "env:prod": "node switch_env.js prod"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "fs-extra": "^11.3.5",
+    "javascript-obfuscator": "^5.4.3",
+    "jimp": "^1.6.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}
